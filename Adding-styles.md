@@ -9,9 +9,11 @@ The following are two ways of doing it, with the result of `/tmp/out.html` for e
 
 ```sh
 $ echo "$style"
+<style>
 body {background-color: powderblue;}
 h1   {color: blue;}
 p    {color: red;}
+</style>
 
 $ cascadia -i /tmp/cascadia.xml -c 'input[name=Sex][value=F]' -o /tmp/out.html -w -y "$style"
 1 elements for 'input[name=Sex][value=F]':
@@ -24,9 +26,11 @@ $ cat /tmp/out.html
 <head>
 <meta charset="utf-8">
 <base href="">
+<style>
 body {background-color: powderblue;}
 h1   {color: blue;}
 p    {color: red;}
+</style>
 </head>
 <body>
 <input type="radio" name="Sex" value="F"/>
