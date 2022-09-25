@@ -37,6 +37,39 @@ p    {color: red;}
 </body>
 ```
 
+And here is a **_real-life_** example:
+
+```
+$ cascadia -o -i https://gaswizard.ca/gas-price-predictions/ -c ".gwgp-cities > tbody > tr:first-child, .gwgp-cities > tbody > tr:first-child + tr" -y "<style>.pd-down {color: #17cb46;} .pd-up {color: #ff0000;}</style>"  -w | sed 's|<body>|&<table>|; s|</body>|</table>&|; s/⮟ *//' | tee /tmp/gas.html
+$ cat /tmp/gas.html
+```
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<base href="">
+<style>.pd-down {color: #17cb46;} .pd-up {color: #ff0000;}</style> 
+</head>
+<body><table>
+<tr class="city">
+			<th class="gwgp-cityname">City</th>
+			<th class="gwgp-price">Regular</th> 
+			<th class="gwgp-price">Premium</th> 
+			<th class="gwgp-price">Diesel</th>
+		</tr>
+<tr class="city">
+		<td class="gwgp-cityname">Toronto: </td>
+		<td class="gwgp-price">148.9 <span class="price-direction pd-down">-5</span></td> 
+		<td class="gwgp-price">178.9 <span class="price-direction pd-down">-5</span></td> 
+		<td class="gwgp-price">180.9 <span class="price-direction pd-down">-5</span></td>
+	</tr>
+</table></body>
+```
+
+Check out [its result here](http://htmlpreview.github.io/?https://gist.github.com/suntong/475e5172640bb06e1de18bc8c4eb7040/raw/gas.html).
+
+
 ### Adding styles via css link
 
 ```sh
