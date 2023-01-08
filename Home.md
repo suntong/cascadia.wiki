@@ -105,6 +105,8 @@ SelText
 Name: John Doe
 ```
 
+#### Block selection mode HTML output
+
 Note that the block selection mode can output in HTML as well -- it just outputs (HTML) text by default:
 
 ```sh
@@ -112,6 +114,8 @@ $ cat /tmp/cascadia.xml | cascadia -i -o -c 'div' --piece SelText='RAW:p'
 SelText 
 <p align="justify"><b>Name: </b>John Doe</p>
 ```
+
+#### Block selection mode table output
 
 The real power of _block selection mode_ resides in its capability of producing tsv/csv tables without any go programming:
 
@@ -160,6 +164,53 @@ No      Title   Site
 
 By default it uses tab `\t` as fields delimiter, so the output is in `.tsv` format. To change to `.csv`, add `-d ,` to the command line.
 
+#### Attribute selection
+
+Thanks to PR by @**himcc**, `cascadia` can now select from element ***attributes*** as well, which is _impossible_ by css selection syntax itself. It will
+
+1. need block selection mode, and
+1. output in table form.
+
+The usage syntax is explained in `cascadia` help itself:
+
+```sh
+$ cascadia
+. . .
+  -p, --piece       sub CSS selectors within -css to split that block up into pieces
+                        format: PieceName=[OutputStyle:]selector_string
+                         OutputStyle:
+                          RAW : will return the selected as-is
+                          attr[xx] : will return the value of xx attribute
+                        else the text will be returned 
+. . .
+```
+
+
+Here are some examples:
+
+```sh
+$ cat /tmp/ul.html
+<ul>
+                <li><a id="a1" href="http://www.google.com/finance"/>
+                <li><a id="a2" href="http://finance.yahoo.com/"/>
+                <li><a id="a3" href="https://www.google.com/news"></a>
+                <li><a id="a4" href="http://news.yahoo.com"/>
+</ul>
+
+$ cat /tmp/ul.html | cascadia -i -o -c "li" -p 'href=attr[href]:a'
+href
+http://www.google.com/finance
+http://finance.yahoo.com/
+https://www.google.com/news
+http://news.yahoo.com
+
+$ cat /tmp/ul.html | cascadia -i -o -c "li" -p 'LinkID=attr[id]:a'
+LinkID
+a1
+a2
+a3
+a4
+```
 
 #### Twitter Search
 
