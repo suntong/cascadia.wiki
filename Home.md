@@ -197,8 +197,8 @@ $ cat /tmp/ul.html
                 <li><a id="a4" href="http://news.yahoo.com"/>
 </ul>
 
-$ cat /tmp/ul.html | cascadia -i -o -c "li" -p 'href=attr[href]:a'
-href
+$ cat /tmp/ul.html | cascadia -i -o -c "li" -p 'url=attr[href]:a'
+url
 http://www.google.com/finance
 http://finance.yahoo.com/
 https://www.google.com/news
