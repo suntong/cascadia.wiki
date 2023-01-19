@@ -68,7 +68,7 @@ $ cat /tmp/out.html
 
 For more on using the `--style` option, check out ["adding styles"](https://github.com/suntong/cascadia/wiki/Adding-styles).
 
-### Manual selection helper
+#### Manual selection helper
 
 There might also be cases when we don't want to figure out the selection css, be it a one-off extraction, or the extraction section keep changing from the same site, or the tags keep changing on each request like the following,
 
