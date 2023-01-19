@@ -111,7 +111,7 @@ $ cat /tmp/cascadia.xml | cascadia -q -i -o -c ':root' | cascadia -q -i -o -c 'b
 ```
 
 The `/tmp/w3schools-img.html` file would _now_ be able to show the image properly.  
-(Of course, if the extracted root tag is not `div`, you need to change the above command accordingly)
+(Note, if the extracted root tag is not `div`, you need to change the above command accordingly)
 
 #### Multi-selection
 
