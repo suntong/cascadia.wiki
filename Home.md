@@ -91,7 +91,7 @@ $ cat /tmp/cascadia.xml | cascadia -q -i -o -c ':root'
 </body></html>
 ```
 
-I.e., the [:root](http://www.w3schools.com/cssref/sel_root.asp) css selectors doesn't not quite gives us what we want _cleanly_, it gives us the "extra" `html` and `head` tags as well, because [_"In HTML, the root element is always the html element"_](https://www.w3schools.com/cssref/sel_root.php). Not a problem, we can easily overcome the hiccup like this:
+I.e., the [:root](http://www.w3schools.com/cssref/sel_root.asp) css selectors does not quite gives us what we want _cleanly_, it gives us the "extra" `html` and `head` tags as well, because [_"In HTML, the root element is always the html element"_](https://www.w3schools.com/cssref/sel_root.php). Not a problem, we can easily overcome the hiccup like this:
 
 ```sh
 baseHref=https://www.w3schools.com/html/
