@@ -84,7 +84,7 @@ $ echo '<div class="container"><p align="justify"><img src="pic_trulli.jpg" alt=
 
 $ cat /tmp/cascadia.xml | cascadia -q -i -o -c 'div.container' | tee /tmp/w3schools-img.html
 <div class="container"><p align="justify"><img src="pic_trulli.jpg" alt="Trulli" width="500" height="333"/></p></div>
-# The /tmp/w3schools-img.html file would *not* be able to show the image properly
+# Using a proper css selector, but the /tmp/w3schools-img.html file would *not* be able to show the image properly
 
 $ cat /tmp/cascadia.xml | cascadia -q -i -o -c ':root'
 <html><head></head><body><div class="container"><p align="justify"><img src="pic_trulli.jpg" alt="Trulli" width="500" height="333"/></p></div>
