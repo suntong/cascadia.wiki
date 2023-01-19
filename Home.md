@@ -68,6 +68,51 @@ $ cat /tmp/out.html
 
 For more on using the `--style` option, check out ["adding styles"](https://github.com/suntong/cascadia/wiki/Adding-styles).
 
+### Manual selection helper
+
+There might also be cases when we don't want to figure out the selection css, be it a one-off extraction, or the extraction section keep changing from the same site, or the tags keep changing on each request like the following,
+
+> ![image](https://user-images.githubusercontent.com/422244/213493582-32920cd0-e41c-40dd-8ccd-06fc6560ca5e.png)
+
+For whatever reason, manual selection with the help of the developer tool's visual aid is the fastest way to grab what we want. However, most often than not, the links will be wrong and images will be missing if we store the extracted html somewhere else as-is (extract from https://site-a/ and put it in https://site-b/), because all the href and images links should be still pointing to https://site-a/, not https://site-b/.
+
+`cascadia` can help with such situation too, and you still don't need to figure out the exact css selectors, thanks to the [:root](http://www.w3schools.com/cssref/sel_root.asp) css selectors. But, there needs a twist:
+
+```sh
+$ echo '<div class="container"><p align="justify"><img src="pic_trulli.jpg" alt="Trulli" width="500" height="333"></p></div>' | tee /tmp/cascadia.xml 
+<div class="container"><p align="justify"><img src="pic_trulli.jpg" alt="Trulli" width="500" height="333"></p></div>
+
+$ cat /tmp/cascadia.xml | cascadia -q -i -o -c 'div.container' | tee /tmp/w3schools-img.html
+<div class="container"><p align="justify"><img src="pic_trulli.jpg" alt="Trulli" width="500" height="333"/></p></div>
+# The /tmp/w3schools-img.html file would *not* be able to show the image properly
+
+$ cat /tmp/cascadia.xml | cascadia -q -i -o -c ':root'
+<html><head></head><body><div class="container"><p align="justify"><img src="pic_trulli.jpg" alt="Trulli" width="500" height="333"/></p></div>
+</body></html>
+```
+
+I.e., the [:root](http://www.w3schools.com/cssref/sel_root.asp) css selectors doesn't not quite gives us what we want _cleanly_, it gives us the "extra" `html` and `head` tags as well, because [_"In HTML, the root element is always the html element"_](https://www.w3schools.com/cssref/sel_root.php). Not a problem, we can easily overcome the hiccup like this:
+
+```sh
+baseHref=https://www.w3schools.com/html/
+
+$ cat /tmp/cascadia.xml | cascadia -q -i -o -c ':root' | cascadia -q -i -o -c 'body > div' --wrap-html --base $baseHref | tee /tmp/w3schools-img.html
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<base href="https://www.w3schools.com/html/">
+
+</head>
+<body>
+<div class="container"><p align="justify"><img src="pic_trulli.jpg" alt="Trulli" width="500" height="333"/></p></div>
+</body>
+
+```
+
+The `/tmp/w3schools-img.html` file would _now_ be able to show the image properly.  
+(Of course, if the extracted root tag is not `div`, you need to change the above command accordingly)
+
 #### Multi-selection
 
 Of course, any number of selections are allowed (provided out of box from the CSS selection "`,`" syntax):
