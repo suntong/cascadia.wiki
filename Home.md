@@ -257,6 +257,16 @@ a3
 a4
 ```
 
+To get YouTube url from embedded iframe:
+
+```sh
+$ echo '<p>Lorem Ipsum:</p><p style="text-align: center;"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" frameborder="0" height="315" src="https://www.youtube.com/embed/PifPVQOFyZI" title="YouTube video player" width="560"></iframe></p>' | cascadia -o -i -c 'p' -p 'src=attr[src]:iframe'
+src
+
+https://www.youtube.com/embed/PifPVQOFyZI
+```
+
+
 #### Twitter Search
 
 Block selection mode is poor man's web scrapping tool, and it is very simple to use. Here is another _practical_ example -- Twitter searching. We all know that you have to [pay for the Twitter Search API and it _only serves Tweets from the past week_](https://dev.twitter.com/rest/public/search). With `cascadia`, you can search the tweets for free, and get the latest content as well.
