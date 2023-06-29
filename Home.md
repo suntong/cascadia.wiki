@@ -222,11 +222,11 @@ The usage syntax is explained in `cascadia` help itself:
 $ cascadia
 . . .
   -p, --piece       sub CSS selectors within -css to split that block up into pieces
-                        format: PieceName=[OutputStyle:]selector_string
-                         OutputStyle:
+                        format: PieceName=[PieceStyle:]selector_string
+                         PieceStyle:
                           RAW : will return the selected as-is
-                          attr[xx] : will return the value of xx attribute
-                        else the text will be returned 
+                          ATTR : will return the value of attribute selector_string
+                         Else the text will be returned 
 . . .
 ```
 
@@ -242,14 +242,14 @@ $ cat /tmp/ul.html
                 <li><a id="a4" href="http://news.yahoo.com"/>
 </ul>
 
-$ cat /tmp/ul.html | cascadia -i -o -c "li" -p 'url=attr[href]:a'
-url
+$ cat /tmp/ul.html | cascadia -i -o -c "li > a" -p 'Url=ATTR:href'
+Url
 http://www.google.com/finance
 http://finance.yahoo.com/
 https://www.google.com/news
 http://news.yahoo.com
 
-$ cat /tmp/ul.html | cascadia -i -o -c "li" -p 'LinkID=attr[id]:a'
+$ cat /tmp/ul.html | cascadia -i -o -c "li > a" -p 'LinkID=ATTR:id'
 LinkID
 a1
 a2
@@ -260,9 +260,8 @@ a4
 To get YouTube url from embedded iframe:
 
 ```sh
-$ echo '<p>Lorem Ipsum:</p><p style="text-align: center;"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" frameborder="0" height="315" src="https://www.youtube.com/embed/PifPVQOFyZI" title="YouTube video player" width="560"></iframe></p>' | cascadia -o -i -c 'p' -p 'src=attr[src]:iframe'
-src
-
+$ echo '<p>Lorem Ipsum:</p><p style="text-align: center;"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" frameborder="0" height="315" src="https://www.youtube.com/embed/PifPVQOFyZI" title="YouTube video player" width="560"></iframe></p>' | cascadia -o -i -c 'p > iframe' -p 'youtube_url=ATTR:src'
+youtube_url
 https://www.youtube.com/embed/PifPVQOFyZI
 ```
 
