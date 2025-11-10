@@ -178,12 +178,17 @@ No      Title   Site
 30.     High-performance employees need quieter work spaces     qz.com
 ```
 
+I.e., 
+
+- the `-c, --css` CSS selector selects *each* block, and
+- the `-p, --piece` sub CSS selectors select each piece *within* the `--css` selector selected each block.
+
 It's poor man's scrapper tool if text are the only thing needed. For scrapping beyond text, then just go one step further, to use  [andrew-d/goscrape](https://github.com/andrew-d/goscrape) (or my [goscrape](https://github.com/suntong/goscrape) instead, which has some enhancements to it).
 
 Again, if text are the only thing needed, then `cascadia` might be already enough. Here is how to scrap Hacker News _across several pages_:
 
 ```
-$ curl --silent https://news.ycombinator.com/news?p=[1-3] | cascadia -i -o -c 'tr.athing' -p No=span.rank -p Title='td.title > a' -p Site=span.sitestr
+$ curl --silent https://news.ycombinator.com/news?p=[1-3] | cascadia -i -o -c 'tr.athing' -p No=span.rank -p Title='td.title > .titleline > a' -p Site=span.sitestr
 No      Title   Site
 1.      Starting today, users of Firefox can also enjoy Netflix on Linux        netflix.com
 2.      Onedrive is slow on Linux but fast with a ?Windows? user-agent (2016)   microsoft.com 
@@ -209,7 +214,7 @@ No      Title   Site
 
 By default it uses tab `\t` as fields delimiter, so the output is in `.tsv` format. To change to `.csv`, add `-d ,` to the command line.
 
-#### Attribute selection
+#### Simple attribute selection (ATTR: mode)
 
 Thanks to PR by @**himcc**, `cascadia` can now select from element ***attributes*** as well, which is _impossible_ by css selection syntax itself. It will
 
@@ -230,6 +235,7 @@ $ cascadia
 . . .
 ```
 
+I.e., the _simple attribute selection_ can retrieve the values of the given attribute from the element located by the `-c, --css` CSS selector.
 
 Here are some examples:
 
@@ -265,6 +271,88 @@ youtube_url
 https://www.youtube.com/embed/PifPVQOFyZI
 ```
 
+#### Complex attribute selection (GOQR: mode)
+
+Given the `selector_string` (after `GOQR:`) of the format `mySelector.attr(myAttributeName)`, and the element located by the `-c, --css` CSS selector,
+
+The _complex attribute selection_ can 
+
+- find the specified element (by the CSS selector `mySelector`) *within* the `--css` selector selected block and 
+- extract the attribute value of `myAttributeName` using Goquery, which is what the `GOQR` means.
+
+It'll all come clearer with a simple example. Reusing the above `/tmp/ul.html` file of:
+
+```html
+<ul>
+                <li><a id="a1" href="http://www.google.com/finance"/>
+                <li><a id="a2" href="http://finance.yahoo.com/"/>
+                <li><a id="a3" href="https://www.google.com/news"></a>
+                <li><a id="a4" href="http://news.yahoo.com"/>
+</ul>
+```
+
+```sh
+# simple attribute selection (ATTR: mode)
+$ cat /tmp/ul.html | cascadia -i -o -c "li > a" -p 'url=ATTR:href'
+url
+http://www.google.com/finance
+http://finance.yahoo.com/
+https://www.google.com/news
+http://news.yahoo.com
+
+# complex attribute selection (GOQR: mode)
+$ cascadia
+. . .
+  -p, --piece       sub CSS selectors within -css to split that block up into pieces
+                        format: PieceName=[PieceStyle:]selector_string
+                         PieceStyle:
+                          RAW : will return the selected as-is
+                          ATTR : will return the value of attribute selector_string
+                          GOQR : will extract attribute value from the selector_string of the format selector.attr(attributeName)
+                         Else the text will be returned 
+. . .
+
+$ cascadia -i /tmp/ul.html -o -c li -p id='GOQR:a.attr(id)' -p 'url=GOQR:a.attr(href)'
+id      url
+a1      http://www.google.com/finance
+a2      http://finance.yahoo.com/
+a3      https://www.google.com/news
+a4      http://news.yahoo.com
+```
+
+Note the difference of the `--css` selector between the two attribute selection method, then re-read the above definitions, you'll know how to use it. Here are more practical examples:
+
+```sh
+
+# get & save
+curl -sL 'https://gitee.com/explore/all?lang=Go&order=starred&page=1' > /tmp/gt.html
+
+# normal block mode
+$ cascadia -o -i /tmp/gt.html -c div.content -p Project=a.project-namespace-path -p Stars=.stars-count -p Language=a.project-language -p Toolkit='div.project-class > a' -p LastUpdate=div.text-muted.project-item-bottom__item -p Description=.project-desc
+Project Stars   Language        Toolkit LastUpdate      Description
+狂奔的蜗牛/goproxy     3.2K    Go      网络服务        23天前  🔥  Proxy是一个高性能的http代理...
+
+# But the problem is that the urls of the repos are lost, which can be retrieved using the `RAW:` mode:
+$ cascadia -o -i /tmp/gt.html -c div.content -p Project=RAW:a.project-namespace-path -p Stars=.stars-count -p Language=a.project-language -p Toolkit='div.project-class > a' -p LastUpdate=div.text-muted.project-item-bottom__item -p Description=.project-desc
+Project Stars   Language        Toolkit LastUpdate      Description
+<a title="狂奔的蜗牛/goproxy" target="_blank" class="title project-namespace-path" href="/snail/proxy">狂奔的蜗牛/goproxy</a>     3.2K    Go      网络服务        23天前  🔥  Proxy是一个高性能的...
+
+# Yet, we need to further parse the retrieved raw html.
+# So to get the urls of the repos using cascadia without further parsing:
+$ cascadia -o -i /tmp/gt.html -c div.content -p Project=a.project-namespace-path  -p Url='GOQR:a.project-namespace-path.attr(href)' -p Stars=.stars-count -p Language=a.project-language -p Toolkit='div.project-class > a' -p LastUpdate=div.text-muted.project-item-bottom__item -p Description=.project-desc
+Project Url     Stars   Language        Toolkit LastUpdate      Description
+狂奔的蜗牛/goproxy     /snail/proxy    3.2K    Go      网络服务        23天前  🔥  Proxy是一个...
+
+
+# and to put everything together --
+$ curl -sL 'https://gitee.com/explore/all?lang=Go&order=starred&page=[1-3]' | cascadia -o -i -c div.content -p Project=a.project-namespace-path  -p Url='GOQR:a.project-namespace-path.attr(href)' -p Stars=.stars-count -p Language=a.project-language -p Toolkit='div.project-class > a' -p LastUpdate=div.text-muted.project-item-bottom__item -p Description=.project-desc
+Project Url     Stars   Language        Toolkit LastUpdate      Description
+狂奔的蜗牛/goproxy     /snail/proxy    3.2K    Go      网络服务        23天前  🔥  Proxy是...
+. . .
+lock-li/opms    /lock-upme/opms 566     Go      任务/项目管理   7年前   OPMS管理系统是...
+```
+
+(The last entry on the 3rd page is LastUpdated 7 years ago).
 
 #### Twitter Search
 
