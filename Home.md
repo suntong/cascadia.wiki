@@ -166,7 +166,7 @@ The real power of _block selection mode_ resides in its capability of producing 
 
 
 ```
-$ curl --silent https://news.ycombinator.com | cascadia -i -o -c 'tr.athing' -p No=span.rank -p Title='td.title > a' -p Site=span.sitestr
+$ curl --silent https://news.ycombinator.com | cascadia -i -o -c 'tr.athing' -p No=span.rank -p Title='td.title > .titleline > a' -p Site=span.sitestr
 No      Title   Site
 1.      Onedrive is slow on Linux but fast with a ?Windows? user-agent (2016)   microsoft.com
 2.      Starting today, users of Firefox can also enjoy Netflix on Linux        netflix.com
