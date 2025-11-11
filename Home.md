@@ -180,8 +180,8 @@ No      Title   Site
 
 I.e., 
 
-- the `-c, --css` CSS selector selects *each* block, and
-- the `-p, --piece` sub CSS selectors select each piece *within* the `--css` selector selected each block.
+- the `-c, --css` CSS selector selects *each individual* block, and
+- the `-p, --piece` sub CSS selectors select each piece *within* the `--css` selector selected individual block.
 
 It's poor man's scrapper tool if text are the only thing needed. For scrapping beyond text, then just go one step further, to use  [andrew-d/goscrape](https://github.com/andrew-d/goscrape) (or my [goscrape](https://github.com/suntong/goscrape) instead, which has some enhancements to it).
 
