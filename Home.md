@@ -271,6 +271,43 @@ youtube_url
 https://www.youtube.com/embed/PifPVQOFyZI
 ```
 
+
+#### Filter url by content
+
+One of the best feature of `cascadia` is to use CSS selection to filter urls by their contents, then use the [Simple attribute selection (ATTR: mode)](https://github.com/suntong/cascadia/wiki/Home/_edit#simple-attribute-selection-attr-mode) to get the url strings, like for downloading latest binary release from github.
+
+For example, for the https://github.com/GopeedLab/gopeed/releases page, there are download urls for Windows, Macos, Linux, Android etc, etc, and for Linux alone, there're deb, snap and flatpak downloads as well.
+
+Say we only want to get the latest Linux amd64 .deb download url, and here's how:
+
+```
+$ curl -sl https://github.com/GopeedLab/gopeed/releases | tee /tmp/gh.latest.html | cascadia -i -o -c 'a[href#=(linux-amd64.deb$)]' -p 'Url=ATTR:href'
+Url
+https://gopeed.com/api/download?tpl=Gopeed-v1.9.3-linux-amd64.deb
+/GopeedLab/gopeed/releases/download/v1.9.3/Gopeed-v1.9.3-linux-amd64.deb
+https://gopeed.com/api/download?tpl=Gopeed-v1.9.2-linux-amd64.deb
+https://gopeed.com/api/download?tpl=Gopeed-v1.9.1-linux-amd64.deb
+https://gopeed.com/api/download?tpl=Gopeed-v1.9.0-linux-amd64.deb
+https://gopeed.com/api/download?tpl=Gopeed-v1.8.3-linux-amd64.deb
+https://gopeed.com/api/download?tpl=Gopeed-v1.8.2-linux-amd64.deb
+https://gopeed.com/api/download?tpl=Gopeed-v1.8.1-linux-amd64.deb
+https://gopeed.com/api/download?tpl=Gopeed-v1.8.0-linux-amd64.deb
+https://gopeed.com/api/download?tpl=Gopeed-v1.7.1-linux-amd64.deb
+https://gopeed.com/api/download?tpl=Gopeed-v1.7.0-linux-amd64.deb
+```
+
+
+More explanations:
+
+- About the CSS selector
+  * ****a****, Selects `<a>` (anchor/link) elements only
+  * ****[href#=(linux-amd64.deb$)]****, Attribute selector
+    - it targets the href attribute's content
+    - `(linux-amd64.deb$)`, gives the regexp that match to the end of the url string. Of course Starts-Anchor like `^` can be used as well, like `[href#=(^https:\/\/...)]`.
+- The second url is the __latest__ Linux amd64 `.deb` download url. To get that, pipe the above result further to `sed -n 2p`:  
+  `curl -sl https://github.com/GopeedLab/gopeed/releases | tee /tmp/gh.latest.html | cascadia -i -o -c 'a[href#=(linux-amd64.deb$)]' -p 'Url=ATTR:href' | tee /tmp/gh.urls.txt | sed -n 2p`
+
+
 #### Complex attribute selection (GOQR: mode)
 
 Given the `selector_string` (after `GOQR:`) of the format `mySelector.attr(myAttributeName)`, and the element located by the `-c, --css` CSS selector,
